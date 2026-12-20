@@ -1,0 +1,94 @@
+@(config: gitbucket.detectedin.model.DetectedInConfig,
+  managedField: Option[gitbucket.core.model.CustomField],
+  repository: gitbucket.core.service.RepositoryService.RepositoryInfo,
+  info: Option[String],
+  error: Option[String])(implicit context: gitbucket.core.controller.Context)
+@import gitbucket.core.view.helpers
+@import gitbucket.detectedin.model.{DetectedInOrdering, DetectedInSource}
+
+@gitbucket.core.html.main("Detected in", Some(repository)) {
+  @gitbucket.core.html.menu("settings", repository) {
+    @gitbucket.core.settings.html.menu("detectedin", repository) {
+      @info.map { message =>
+        <div class="alert alert-info">@message</div>
+      }
+      @error.map { message =>
+        <div class="alert alert-danger">@message</div>
+      }
+
+      <form method="post" action="@helpers.url(repository)/settings/detectedin" autocomplete="off">
+        <div class="checkbox">
+          <label>
+            <input type="checkbox" name="enabled" value="true"
+                   @if(config.enabled) {checked}/>
+            Manage a custom field for issues in this repository
+          </label>
+        </div>
+        <fieldset class="form-group">
+          <label for="fieldName">Field name</label>
+          <input type="text" class="form-control" id="fieldName" name="fieldName" value="@config.fieldName"/>
+        </fieldset>
+        <fieldset class="form-group">
+          <label for="source">Values from</label>
+          <select class="form-control" id="source" name="source">
+            @DetectedInSource.values.map { source =>
+              <option value="@source.value" @if(source.value == config.source) {selected}>@source.label</option>
+            }
+          </select>
+        </fieldset>
+        <fieldset class="form-group">
+          <label for="ordering">Order</label>
+          <select class="form-control" id="ordering" name="ordering">
+            @DetectedInOrdering.values.map { ordering =>
+              <option value="@ordering.value" @if(ordering.value == config.ordering) {selected}>@ordering.label</option>
+            }
+          </select>
+        </fieldset>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </form>
+
+      <hr/>
+
+      <h4>Status</h4>
+      <table class="table">
+        <tbody>
+          <tr>
+            <th style="width: 200px;">Managed field</th>
+            <td>
+              @managedField match {
+                case Some(field) => { @field.fieldName (id: @field.fieldId) }
+                case None => { not created yet }
+              }
+            </td>
+          </tr>
+          <tr>
+            <th>Last sync</th>
+            <td>
+              @config.lastSyncedAt match {
+                case Some(millis) => { @helpers.datetime(new java.util.Date(millis)) }
+                case None => { never }
+              }
+            </td>
+          </tr>
+          <tr>
+            <th>Last result</th>
+            <td>@config.lastError.getOrElse("none")</td>
+          </tr>
+        </tbody>
+      </table>
+
+      @managedField.map { field =>
+        <h4>Current values</h4>
+        <ul>
+          @field.constraints.toSeq.flatMap(_.split(",").map(_.trim).filter(_.nonEmpty)).map { value =>
+            <li>@value</li>
+          }
+        </ul>
+      }
+
+      <form method="post" action="@helpers.url(repository)/settings/detectedin/sync">
+        <button type="submit" class="btn btn-default">Sync now</button>
+      </form>
+    }
+  }
+}

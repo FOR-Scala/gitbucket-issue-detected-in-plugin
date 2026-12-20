@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<changeSet>
+  <createTable tableName="DETECTED_IN_CONFIG">
+    <column name="USER_NAME" type="varchar(100)" nullable="false"/>
+    <column name="REPOSITORY_NAME" type="varchar(100)" nullable="false"/>
+    <column name="ENABLED" type="boolean" nullable="false" defaultValueBoolean="false"/>
+    <column name="FIELD_NAME" type="varchar(100)" nullable="false" defaultValue="Detected in"/>
+    <column name="SOURCE" type="varchar(20)" nullable="false" defaultValue="both"/>
+    <column name="ORDERING" type="varchar(20)" nullable="false" defaultValue="newest"/>
+    <column name="LAST_SYNCED_AT" type="bigint" nullable="true"/>
+    <column name="LAST_ERROR" type="varchar(1000)" nullable="true"/>
+  </createTable>
+
+  <addPrimaryKey constraintName="IDX_DETECTED_IN_CONFIG_PK" tableName="DETECTED_IN_CONFIG"
+                 columnNames="USER_NAME, REPOSITORY_NAME"/>
+</changeSet>
